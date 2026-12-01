@@ -17,7 +17,7 @@ PM=[R[i]*7+(5 if 2<=F[i]<=5 else 0) for i in range(32)]
 PK=[12-abs(2*R[i]-7)-abs(2*F[i]-7) for i in range(32)]
 OW=[(1,2),(3,4)];FO=[(3,4),(1,2)]
 class E(Exception):pass
-TT={};NN=[0];BG=[9000]
+TT={};NN=[0];BG=[30000]
 def jf(b,foe,fwd,i,pc,path,out):
  a=0
  for m,l,dr in JP[i]:
@@ -124,7 +124,7 @@ while 1:
  if st.get('status')!='your_move':break
  try:
   p=st['position'].split();b=[M[c] for c in p[0]];s=0 if p[1]=='b' else 1;pl=int(p[2])
-  BG[0]=9000 if pl<80 else(6000 if pl<160 else 4000)
+  BG[0]=30000 if pl<80 else(20000 if pl<160 else 12000)
   mv=best(b,s)
  except Exception:mv=None
  lm=st.get('legal_moves')or[]
