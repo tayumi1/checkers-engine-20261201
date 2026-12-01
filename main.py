@@ -13,9 +13,9 @@ for i in range(32):
 MID=[[0]*32 for _ in range(32)]
 for i in range(32):
  for m,l,d in JP[i]:MID[i][l]=m
-PM=[R[i]*7+(5 if 2<=F[i]<=5 else 0) for i in range(32)]
-PK=[12-abs(2*R[i]-7)-abs(2*F[i]-7) for i in range(32)]
-OW=[(1,2),(3,4)];FO=[(3,4),(1,2)]
+PM=[R[i]*7+(2<=F[i]<=5)*5 for i in range(32)]
+PK=[12-abs(2*R[i]-7)-abs(2*F[i]-7)for i in range(32)]
+OW=[(1,2),(3,4)]
 class E(Exception):pass
 TT={};NN=[0];BG=[30000]
 def jf(b,foe,fwd,i,pc,path,out):
@@ -23,12 +23,12 @@ def jf(b,foe,fwd,i,pc,path,out):
  for m,l,dr in JP[i]:
   if b[m] in foe and not b[l] and(pc%2==0 or dr==fwd):
    a=1;c=b[m];b[m]=0;b[i]=0;b[l]=pc
-   if pc%2 and((pc==1 and R[l]==7)or(pc==3 and R[l]==0)):out.append(path+(l,))
+   if pc%2 and R[l]==(7 if pc==1 else 0):out.append(path+(l,))
    else:jf(b,foe,fwd,l,pc,path+(l,),out)
    b[m]=c;b[i]=pc;b[l]=0
  if not a and len(path)>1:out.append(path)
 def gen(b,s):
- foe=FO[s];fwd=1-s*2;c=[]
+ foe=OW[1-s];fwd=1-s*2;c=[]
  for i,pc in enumerate(b):
   if pc in OW[s]:jf(b,foe,fwd,i,pc,(i,),c)
  if c:return c
@@ -52,7 +52,7 @@ def do(b,mv):
   m=MID[x][y]
   if m:cp.append((m,b[m]));b[m]=0
  b[mv[0]]=0
- cr=pc%2==1 and((pc==1 and R[mv[-1]]==7)or(pc==3 and R[mv[-1]]==0))
+ cr=pc%2==1 and R[mv[-1]]==(7 if pc==1 else 0)
  b[mv[-1]]=pc+1 if cr else pc
  return(mv[0],mv[-1],pc,cp)
 def ud(b,un):
@@ -86,10 +86,13 @@ def sr(b,s,d,a,be,pl):
   bm=t[3]
  ms=gen(b,s)
  if not ms:return-9999+pl
- ms.sort(key=lambda mv:(-(10000 if mv==bm else 0)-sum(b[MID[x][y]]*10 for x,y in zip(mv,mv[1:]))-(50 if(b[mv[0]]%2 and((b[mv[0]]==1 and R[mv[-1]]==7)or(b[mv[0]]==3 and R[mv[-1]]==0)))else 0)))
+ ms.sort(key=lambda mv:(-(10000 if mv==bm else 0)-sum(b[MID[x][y]]for x,y in zip(mv,mv[1:]))))
  a0=a;bs=-10**9;bb=None
  for mv in ms:
-  un=do(b,mv);w=-sr(b,1-s,d-1,-be,-a,pl+1);ud(b,un)
+  un=do(b,mv)
+  w=-sr(b,1-s,d-1,-be if not bb else-a-1,-a,pl+1)
+  if bb and a<w<be:w=-sr(b,1-s,d-1,-be,-a,pl+1)
+  ud(b,un)
   if w>bs:bs=w;bb=mv
   if bs>a:a=bs
   if a>=be:break
@@ -103,7 +106,10 @@ def best(b,s):
   try:
    od=sorted(range(len(ms)),key=lambda i:-sc[i]);bs=-10**9;bb=bm;a=-10**9
    for ix in od:
-    mv=ms[ix];un=do(b,mv);w=-sr(b,1-s,d-1,-10**9,-a,1);ud(b,un);sc[ix]=w
+    mv=ms[ix];un=do(b,mv)
+    w=-sr(b,1-s,d-1,-10**9 if ix==od[0]else-a-1,-a,1)
+    if ix!=od[0]and w>a:w=-sr(b,1-s,d-1,-10**9,-a,1)
+    ud(b,un);sc[ix]=w
     if w>bs:bs=w;bb=mv
     if w>a:a=w
    bm=bb
